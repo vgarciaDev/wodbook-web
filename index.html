@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- `flutter build web --base-href` rellena esta dirección. -->
+  <base href="/wodbook-web/">
+
+  <meta charset="UTF-8">
+  <title>WodBook</title>
+  <meta name="description" content="Tus WODs, tus marcas y tu timer.">
+  <!-- viewport-fit=cover: la app ocupa toda la pantalla y ella misma (con
+       SafeArea) respeta la muesca y la barra de inicio del iPhone. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- Es una app personal: que no salga en los buscadores. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0E0F10">
+
+  <!-- Al añadirla a la pantalla de inicio del iPhone: nombre, icono y sin
+       la barra de Safari. -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="WodBook">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Mismo grafito que la app, para que no haya fogonazo blanco al abrir. -->
+  <style>html, body { background: #0E0F10; }</style>
+</head>
+<body>
+  <script>
+    // Pide al navegador que no borre nuestros datos si anda justo de espacio.
+    navigator.storage?.persist?.();
+
+    // Service worker: permite abrir la app sin cobertura (ver sw.js). En
+    // desarrollo (localhost) no se usa, para ver siempre lo último; se puede
+    // probar con ?sw en la dirección.
+    if ('serviceWorker' in navigator &&
+        (location.hostname !== 'localhost' || location.search === '?sw')) {
+      navigator.serviceWorker.register('sw.js');
+      // La primera vez, lo descargado llegó antes que el service worker: se
+      // lo pasamos para que lo guarde y ya funcione sin conexión.
+      window.addEventListener('flutter-first-frame', () => setTimeout(async () => {
+        const { active } = await navigator.serviceWorker.ready;
+        active.postMessage(performance.getEntriesByType('resource')
+            .map((r) => r.name));
+      }, 3000));
+    }
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
