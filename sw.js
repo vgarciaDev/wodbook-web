@@ -45,11 +45,22 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || !isOurs(new URL(request.url))) return;
-  event.respondWith(networkFirst(event));
+  event.respondWith(
+    request.url.includes('/ocr/v1/') ? cacheFirst(request) : networkFirst(event));
 });
 
 function isOurs(url) {
   return url.href.startsWith(registration.scope);
+}
+
+// El lector de texto (28 MB) no cambia nunca: se baja una vez y ya está.
+async function cacheFirst(request) {
+  const cache = await caches.open(CACHE);
+  const saved = await cache.match(request.url);
+  if (saved) return saved;
+  const response = await fetch(request.url);
+  if (response.ok) await cache.put(request.url, response.clone());
+  return response;
 }
 
 async function networkFirst(event) {

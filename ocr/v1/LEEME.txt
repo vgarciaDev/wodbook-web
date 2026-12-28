@@ -1,0 +1,8 @@
+Lector de texto (OCR) de la version web. Ficheros de terceros, sin modificar:
+
+- det.onnx: PaddlePaddle/PP-OCRv5_mobile_det_onnx (Hugging Face), Apache 2.0
+- rec.onnx: PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx (Hugging Face), Apache 2.0
+- chars.json: el alfabeto de rec.onnx, sacado de su inference.yml
+- ort*.mjs, ort*.wasm: onnxruntime-web 1.31.1 (npm), MIT
+
+Se guardan para siempre en el movil: si se actualizan, crear una carpeta v2.
